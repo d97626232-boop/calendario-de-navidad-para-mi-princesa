@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario — 1 Dic al 1 Ene</title>
+  <style>
+    :root {
+      --bosque: #19382b;
+      --bosque-oscuro: #0f241b;
+      --crema: #f7f2e9;
+      --rojo: #c6382b;
+      --blanco: #fffdf9;
+      --dorado: #e0b349;
+      --tinta: #231915;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--crema);
+      color: var(--tinta);
+      min-height: 100vh;
+    }
+
+    /* Portada estilo video 1 + puerta video 2 */
+    .portada {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #285743 0%, var(--bosque-oscuro) 80%);
+      color: var(--blanco);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      text-align: center;
+    }
+
+    .portada.oculta { display: none; }
+
+    .etiquetas-pd {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      justify-content: space-between;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+
+    .portada h1 {
+      font-family: Georgia, serif;
+      font-size: 1.9rem;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .portada p {
+      font-size: 0.92rem;
+      opacity: 0.88;
+      max-width: 330px;
+      margin-bottom: 22px;
+    }
+
+    .puerta-box {
+      width: 145px;
+      height: 210px;
+      border: 4px solid #efe4d2;
+      border-top-left-radius: 85px;
+      border-top-right-radius: 85px;
+      background: linear-gradient(180deg, #d13f31, #8f2218);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.4);
+    }
+
+    .corona {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 6px solid #2e8555;
+      box-shadow: inset 0 0 0 2px #9be3b8;
+    }
+
+    .placa-puerta {
+      background: var(--blanco);
+      color: var(--tinta);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .btn-ver {
+      margin-top: 22px;
+      background: var(--blanco);
+      color: var(--bosque-oscuro);
+      border: none;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="portada" id="portada">
+    <div class="etiquetas-pd">
+      <span>Para: Ejemplo</span>
+      <span>De: Mí</span>
+    </div>
+    <h1>Calendario de Diciembre a 1 de Enero</h1>
+    <p>Un detalle cada día hasta recibir el Año Nuevo.</p>
+
+    <div class="puerta-box" id="puertaEntrar">
+      <div class="corona"></div>
+      <div class="placa-puerta">Llama para entrar</div>
+    </div>
+
+    <button class="btn-ver" id="btnVerCalendario">VER CALENDARIO</button>
+  </section>
+    /* Vista del calendario mezclando estampillas + cuadrícula variada */
+    .vista-calendario {
+      display: none;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 16px 14px 72px;
+    }
+
+    .vista-calendario.activa { display: block; }
+
+    .encabezado-cal {
+      background: var(--bosque);
+      color: var(--blanco);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .encabezado-cal h2 {
+      font-family: Georgia, serif;
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    .barra-prueba {
+      background: var(--blanco);
+      border: 1px solid #e5dac7;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .barra-prueba label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-chico {
+      border: none;
+      background: #eee3d1;
+      color: var(--tinta);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .cuadricula {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      grid-auto-flow: dense;
+    }
+
+    @media (min-width: 600px) {
+      .cuadricula { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .casilla {
+      border: none;
+      border-radius: 14px;
+      min-height: 80px;
+      padding: 8px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .casilla.ancha { grid-column: span 2; }
+    .casilla.alta { grid-row: span 2; min-height: 170px; }
+
+    .c-roja { background: var(--rojo); color: var(--blanco); }
+    .c-crema { background: var(--blanco); color: var(--rojo); border: 1.5px solid #e6dac6; }
+    .c-verde { background: var(--bosque); color: var(--blanco); }
+    .c-dorada { background: linear-gradient(135deg, #ebd078, #c7922b); color: #241706; font-weight: 800; }
+
+    .casilla.bloqueada { opacity: 0.6; }
+    .casilla.abierta::after {
+      content: "★";
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      color: #ffd452;
+      font-size: 0.85rem;
+    }
+
+    .num-dia { font-family: Georgia, serif; font-size: 1.3rem; font-weight: 700; }
+    .tipo-dia { font-size: 0.7rem; opacity: 0.9; margin-top: 2px; }
+  </style>
+
+  <section class="vista-calendario" id="vistaCalendario">
+    <div class="encabezado-cal">
+      <div class="etiquetas-pd" style="max-width:100%; margin-bottom:4px;">
+        <span>Para: Ejemplo</span>
+        <span>De: Mí</span>
+      </div>
+      <h2>1 Dic al 1 Ene</h2>
+      <p style="font-size:0.88rem; opacity:0.9;">Toca una casilla para ver el ejemplo de sorpresa.</p>
+    </div>
+
+    <div class="barra-prueba">
+      <label>
+        <input type="checkbox" id="chkPrueba" checked />
+        Modo prueba (abrir todo)
+      </label>
+      <div>
+        <button class="btn-chico" id="btnInicio">Inicio</button>
+        <button class="btn-chico" id="btnReiniciar">Reiniciar</button>
+      </div>
+    </div>
+
+    <main class="cuadricula" id="cuadricula"></main>
+  </section>
+  <style>
+    .fondo-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 18, 15, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .fondo-modal.activo { display: flex; }
+
+    .tarjeta-modal {
+      background: var(--blanco);
+      color: var(--tinta);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.32);
+    }
+
+    .sello-dia {
+      display: inline-block;
+      background: var(--rojo);
+      color: var(--blanco);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .tarjeta-modal h3 {
+      font-family: Georgia, serif;
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .marco-foto {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 4px solid #f4ede0;
+      margin-bottom: 10px;
+    }
+
+    .zona-vinilo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 10px 0 12px;
+    }
+
+    .vinilo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--dorado) 0 13px, #1d1d1d 14px 48%, #2e2e2e 49%, #161616 100%);
+      animation: girar 3.2s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
+
+    .vale-caja {
+      border: 2px dashed var(--dorado);
+      background: #fff6dc;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .enlace-sorpresa {
+      display: inline-block;
+      background: var(--bosque);
+      color: var(--blanco);
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .texto-sorpresa {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: #4d3e37;
+      margin: 10px 0 14px;
+      white-space: pre-line;
+    }
+
+    .btn-volver {
+      width: 100%;
+      border: none;
+      background: var(--bosque-oscuro);
+      color: var(--blanco);
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .aviso-abajo {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%) translateY(140%);
+      background: var(--bosque-oscuro);
+      color: var(--blanco);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      transition: transform 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+
+    .aviso-abajo.visible { transform: translateX(-50%) translateY(0); }
+  </style>
+  <div class="fondo-modal" id="fondoModal">
+    <div class="tarjeta-modal">
+      <span class="sello-dia" id="selloDia">DÍA 1</span>
+      <h3 id="tituloSorpresa">Ejemplo</h3>
+      <div id="zonaSorpresa"></div>
+      <p class="texto-sorpresa" id="textoSorpresa">Mensaje de ejemplo</p>
+      <button class="btn-volver" id="btnVolver">VOLVER AL CALENDARIO</button>
+    </div>
+  </div>
+
+  <div class="aviso-abajo" id="avisoAbajo"></div>
+
+  <script>
+    const CASILLAS = [
+      { id: 1, num: "1", fecha: "1 de diciembre", tipo: "carta", titulo: "Inicio de diciembre", texto: "Ejemplo Día 1: arranca el calendario con una nota corta y cálida." },
+      { id: 2, num: "2", fecha: "2 de diciembre", tipo: "cancion", titulo: "Canción del día", texto: "Ejemplo Día 2: aquí va tu canción favorita para este momento.", enlaceTexto: "Escuchar canción", enlaceUrl: "https://open.spotify.com" },
+      { id: 3, num: "3", fecha: "3 de diciembre", tipo: "vale", titulo: "Vale especial", texto: "Ejemplo Día 3: guárdalo para canjearlo cuando gustes.", vale: "VALE POR UN ANTOJO" },
+      { id: 4, num: "4", fecha: "4 de diciembre", tipo: "foto", titulo: "Foto de recuerdo", texto: "Ejemplo Día 4: aquí irá una foto especial con su dedicatoria.", foto: "https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=700&q=80" },
+      { id: 5, num: "5", fecha: "5 de diciembre", tipo: "carta", titulo: "Nota #5", texto: "Ejemplo Día 5: un detalle sencillo para acompañar la semana." },
+      { id: 6, num: "6", fecha: "6 de diciembre", tipo: "vale", titulo: "Vale de plan", texto: "Ejemplo Día 6: un plan tranquilo para disfrutar.", vale: "VALE POR UNA PELI" },
+      { id: 7, num: "7", fecha: "7 de diciembre", tipo: "carta", titulo: "Día 7", texto: "Ejemplo Día 7: cerramos la primera semana de diciembre." },
+      { id: 8, num: "8", fecha: "8 de diciembre", tipo: "cancion", titulo: "Track #8", texto: "Ejemplo Día 8: enlace musical de ejemplo.", enlaceTexto: "Abrir canción", enlaceUrl: "https://open.spotify.com" },
+      { id: 9, num: "9", fecha: "9 de diciembre", tipo: "carta", titulo: "Día 9", texto: "Ejemplo Día 9: texto de prueba listo para cambiar." },
+      { id: 10, num: "10", fecha: "10 de diciembre", tipo: "foto", titulo: "Recuerdo #10", texto: "Ejemplo Día 10: imagen con nota breve.", foto: "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=700&q=80" },
+      { id: 11, num: "11", fecha: "11 de diciembre", tipo: "carta", titulo: "Día 11", texto: "Ejemplo Día 11: mensaje de ejemplo para el calendario." },
+      { id: 12, num: "12", fecha: "12 de diciembre", tipo: "vale", titulo: "Vale #12", texto: "Ejemplo Día 12: cupón de ejemplo.", vale: "VALE POR UN CAFÉ" },
+      { id: 13, num: "13", fecha: "13 de diciembre", tipo: "carta", titulo: "Día 13", texto: "Ejemplo Día 13: avanzamos hacia la segunda mitad del mes." },
+      { id: 14, num: "14", fecha: "14 de diciembre", tipo: "cancion", titulo: "Canción #14", texto: "Ejemplo Día 14: enlace musical para hoy.", enlaceTexto: "Escuchar", enlaceUrl: "https://open.spotify.com" },
+      { id: 15, num: "15", fecha: "15 de diciembre", tipo: "carta", titulo: "Mitad de diciembre", texto: "Ejemplo Día 15: ya llegamos a la mitad de diciembre." },
+      { id: 16, num: "16", fecha: "16 de diciembre", tipo: "foto", titulo: "Foto #16", texto: "Ejemplo Día 16: espacio para foto y nota.", foto: "https://images.unsplash.com/photo-1482517967837-2b3b491cd960?auto=format&fit=crop&w=700&q=80" },
+      { id: 17, num: "17", fecha: "17 de diciembre", tipo: "carta", titulo: "Día 17", texto: "Ejemplo Día 17: mensaje corto de ejemplo." },
+      { id: 18, num: "18", fecha: "18 de diciembre", tipo: "vale", titulo: "Vale #18", texto: "Ejemplo Día 18: vale para canjear.", vale: "VALE POR UN ABRAZO" },
+      { id: 19, num: "19", fecha: "19 de diciembre", tipo: "carta", titulo: "Día 19", texto: "Ejemplo Día 19: recta final de diciembre." },
+      { id: 20, num: "20", fecha: "20 de diciembre", tipo: "cancion", titulo: "Track #20", texto: "Ejemplo Día 20: canción de ejemplo.", enlaceTexto: "Abrir enlace", enlaceUrl: "https://open.spotify.com" },
+      { id: 21, num: "21", fecha: "21 de diciembre", tipo: "carta", titulo: "Día 21", texto: "Ejemplo Día 21: nota de ejemplo." },
+      { id: 22, num: "22", fecha: "22 de diciembre", tipo: "foto", titulo: "Recuerdo #22", texto: "Ejemplo Día 22: foto con mensaje.", foto: "https://images.unsplash.com/photo-1511268559489-34b624fbfaa1?auto=format&fit=crop&w=700&q=80" },
+      { id: 23, num: "23", fecha: "23 de diciembre", tipo: "carta", titulo: "Víspera de Nochebuena", texto: "Ejemplo Día 23: ya casi llega el 24." },
+      { id: 24, num: "24", fecha: "24 de diciembre", tipo: "vale", titulo: "¡Nochebuena!", texto: "Ejemplo Día 24: sorpresa especial de Nochebuena.", vale: "REGALO DE NOCHEBUENA" },
+      { id: 25, num: "25", fecha: "25 de diciembre", tipo: "carta", titulo: "¡Feliz Navidad!", texto: "Ejemplo Día 25: mensaje navideño especial." },
+      { id: 26, num: "26", fecha: "26 de diciembre", tipo: "carta", titulo: "Día 26", texto: "Ejemplo Día 26: seguimos después de Navidad." },
+      { id: 27, num: "27", fecha: "27 de diciembre", tipo: "cancion", titulo: "Canción #27", texto: "Ejemplo Día 27: canción de ejemplo.", enlaceTexto: "Escuchar", enlaceUrl: "https://open.spotify.com" },
+      { id: 28, num: "28", fecha: "28 de diciembre", tipo: "carta", titulo: "Día 28", texto: "Ejemplo Día 28: texto de ejemplo." },
+      { id: 29, num: "29", fecha: "29 de diciembre", tipo: "foto", titulo: "Foto #29", texto: "Ejemplo Día 29: recuerdo casi al final del año.", foto: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=700&q=80" },
+      { id: 30, num: "30", fecha: "30 de diciembre", tipo: "vale", titulo: "Vale #30", texto: "Ejemplo Día 30: cupón antes de Fin de Año.", vale: "VALE POR UN DESEO" },
+      { id: 31, num: "31", fecha: "31 de diciembre", tipo: "carta", titulo: "Último día del año", texto: "Ejemplo Día 31: cierre del año y cuenta regresiva al 1 de enero." },
+      { id: 32, num: "1 ENE", fecha: "1 de enero", tipo: "vale", titulo: "¡Feliz Año Nuevo!", texto: "Ejemplo Día 1 de enero: cierre especial para empezar el nuevo año.", vale: "SORPRESA DE AÑO NUEVO" }
+    ];
+    const CLAVE_GUARDADO = "calendario_prueba_dic_ene_v1";
+
+    function obtenerAbiertos() {
+      try {
+        return JSON.parse(localStorage.getItem(CLAVE_GUARDADO)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarAbierto(id) {
+      const abiertos = obtenerAbiertos();
+      if (!abiertos.includes(id)) {
+        abiertos.push(id);
+        localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(abiertos));
+      }
+    }
+
+    function diaHabilitado(id) {
+      if (document.getElementById("chkPrueba").checked) return true;
+      const hoy = new Date();
+      const mes = hoy.getMonth(); // 11 = Diciembre, 0 = Enero
+      const dia = hoy.getDate();
+
+      if (id === 32) return mes === 0 && dia >= 1;
+      if (mes === 11) return id <= dia;
+      if (mes === 0) return true;
+      return false;
+    }
+
+    const avisoEl = document.getElementById("avisoAbajo");
+    let avisoTimer;
+    function mostrarAviso(texto) {
+      avisoEl.textContent = texto;
+      avisoEl.classList.add("visible");
+      clearTimeout(avisoTimer);
+      avisoTimer = setTimeout(() => avisoEl.classList.remove("visible"), 2400);
+    }
+    const portadaEl = document.getElementById("portada");
+    const vistaCalEl = document.getElementById("vistaCalendario");
+
+    function abrirCalendario() {
+      portadaEl.classList.add("oculta");
+      vistaCalEl.classList.add("activa");
+      dibujarCasillas();
+    }
+
+    document.getElementById("puertaEntrar").addEventListener("click", abrirCalendario);
+    document.getElementById("btnVerCalendario").addEventListener("click", abrirCalendario);
+    document.getElementById("btnInicio").addEventListener("click", () => {
+      vistaCalEl.classList.remove("activa");
+      portadaEl.classList.remove("oculta");
+    });
+
+    const cuadriculaEl = document.getElementById("cuadricula");
+    const colores = ["c-roja", "c-crema", "c-verde"];
+    const iconos = { carta: "💌", foto: "📷", cancion: "🎵", vale: "🎟️" };
+
+    function dibujarCasillas() {
+      const abiertos = obtenerAbiertos();
+      cuadriculaEl.innerHTML = "";
+
+      CASILLAS.forEach((item, i) => {
+        const btn = document.createElement("button");
+        const libre = diaHabilitado(item.id);
+        const yaAbierta = abiertos.includes(item.id);
+        const claseColor = item.id === 32 ? "c-dorada" : colores[i % colores.length];
+
+        btn.className = `casilla ${claseColor}`;
+        if (item.id === 24 || item.id === 32) btn.classList.add("ancha");
+        if (item.id === 1 || item.id === 15) btn.classList.add("alta");
+        if (!libre) btn.classList.add("bloqueada");
+        if (yaAbierta) btn.classList.add("abierta");
+
+        btn.innerHTML = `
+          <span class="num-dia">${item.num}</span>
+          <span class="tipo-dia">${libre ? (iconos[item.tipo] || "🎁") : "🔒"}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (!diaHabilitado(item.id)) {
+            mostrarAviso(`Se abre el ${item.fecha}`);
+            return;
+          }
+          abrirSorpresa(item);
+        });
+
+        cuadriculaEl.appendChild(btn);
+      });
+    }
+    const fondoModalEl = document.getElementById("fondoModal");
+    const selloDiaEl = document.getElementById("selloDia");
+    const tituloSorpresaEl = document.getElementById("tituloSorpresa");
+    const zonaSorpresaEl = document.getElementById("zonaSorpresa");
+    const textoSorpresaEl = document.getElementById("textoSorpresa");
+
+    function abrirSorpresa(item) {
+      guardarAbierto(item.id);
+      dibujarCasillas();
+
+      selloDiaEl.textContent = item.fecha.toUpperCase();
+      tituloSorpresaEl.textContent = item.titulo;
+      textoSorpresaEl.textContent = item.texto;
+      zonaSorpresaEl.innerHTML = "";
+
+      if (item.tipo === "foto" && item.foto) {
+        zonaSorpresaEl.innerHTML = `<img class="marco-foto" src="${item.foto}" alt="${item.titulo}" />`;
+      } else if (item.tipo === "cancion") {
+        zonaSorpresaEl.innerHTML = `
+          <div class="zona-vinilo">
+            <div class="vinilo"></div>
+            ${item.enlaceUrl ? `<a class="enlace-sorpresa" href="${item.enlaceUrl}" target="_blank" rel="noopener">${item.enlaceTexto || "Escuchar"}</a>` : ""}
+          </div>
+        `;
+      } else if (item.tipo === "vale" && item.vale) {
+        zonaSorpresaEl.innerHTML = `<div class="vale-caja">🎟️ ${item.vale}</div>`;
+      }
+
+      fondoModalEl.classList.add("activo");
+    }
+
+    document.getElementById("btnVolver").addEventListener("click", () => {
+      fondoModalEl.classList.remove("activo");
+    });
+
+    fondoModalEl.addEventListener("click", (e) => {
+      if (e.target === fondoModalEl) fondoModalEl.classList.remove("activo");
+    });
+
+    document.getElementById("chkPrueba").addEventListener("change", dibujarCasillas);
+
+    document.getElementById("btnReiniciar").addEventListener("click", () => {
+      localStorage.removeItem(CLAVE_GUARDADO);
+      dibujarCasillas();
+      mostrarAviso("Progreso reiniciado");
+    });
+  </script>
+</body>
+</html>
