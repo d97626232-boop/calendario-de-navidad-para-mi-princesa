@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daniel x Miranda · Nuestra Primera Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c120e;
+      --paper: #fcf8f0;
+      --paper-2: #f2e9d8;
+      --ink: #1a211b;
+      --muted: #5b645c;
+      --pine: #1b4b33;
+      --red: #b53028;
+      --gold: #cf9232;
+      --line: rgba(26, 33, 27, 0.16);
+      --shadow: 0 26px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(207, 146, 50, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 88%, rgba(181, 48, 40, 0.18), transparent 45%),
+        linear-gradient(180deg, #090e0b 0%, var(--bg) 55%, #070b08 100%);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 14px 36px;
+    }
+
+    .book-shell {
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+    }
+
+    /* Barra flotante continua al cambiar de página */
+    .mini-player {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(207, 146, 50, 0.35);
+      color: #f6efe2;
+      padding: 8px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-player.visible {
+      display: flex;
+    }
+
+    .mini-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mini-disc {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--gold) 0 22%, #181a18 24% 100%);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+
+    .mini-disc.spinning {
+      animation: spinDisc 4.5s linear infinite;
+    }
+
+    .mini-title {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--red);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .mini-btn:hover {
+      background: #cc3a31;
+      box-shadow: 0 0 0 4px rgba(207, 146, 50, 0.22);
+    }
+
+    .mini-btn:active {
+      transform: scale(0.92);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f3ecde;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    .page-card {
+      position: relative;
+      background: var(--paper);
+      background-image:
+        radial-gradient(rgba(26, 33, 27, 0.045) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255,255,255,0.72), rgba(242,233,216,0.78));
+      background-size: 18px 18px, 100% 100%;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: var(--shadow);
+      padding: 26px 22px 26px;
+      min-height: 560px;
+      overflow: hidden;
+      display: none;
+      animation: pageIn 0.34s ease;
+    }
+
+    .page-card.active {
+      display: block;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Árbol de Navidad ilustrado de fondo en todas las páginas */
+    .tree-bg {
+      position: absolute;
+      right: -20px;
+      bottom: -16px;
+      width: 245px;
+      height: 280px;
+      pointer-events: none;
+      opacity: 0.16;
+      z-index: 0;
+    }
+
+    .corner-holly {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 15px;
+      opacity: 0.8;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cursive-tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 25px;
+      color: var(--red);
+      margin: 2px 0 4px;
+      letter-spacing: 0.3px;
+    }
+
+    h1, h2 {
+      font-family: 'Cormorant Garamond', serif;
+      margin: 0 0 10px;
+      color: var(--pine);
+      line-height: 1.1;
+      letter-spacing: -0.2px;
+    }
+
+    h1 { font-size: 36px; }
+    h2 { font-size: 31px; }
+
+    .lead {
+      font-size: 14.8px;
+      line-height: 1.68;
+      color: var(--ink);
+      margin: 0 0 16px;
+    }
+
+    .highlight {
+      background: linear-gradient(120deg, rgba(207, 146, 50, 0.32), rgba(181, 48, 40, 0.18));
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(207, 146, 50, 0.28);
+    }
+
+    /* Reproductor de vinilo interactivo (Página 1) */
+    .vinyl-player {
+      background: linear-gradient(145deg, #121b15, #1b2c22);
+      color: #f8f2e6;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 14px 0 16px;
+      border: 1px solid rgba(207, 146, 50, 0.38);
+      box-shadow: 0 12px 28px rgba(12, 18, 14, 0.28);
+    }
+
+    .vinyl-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .vinyl-stage {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+    }
+
+    .vinyl-disc {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at center, #141715 0 2px, #252b27 3px 5px),
+        #161917;
+      border: 2px solid rgba(207, 146, 50, 0.45);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .vinyl-disc.spinning {
+      animation: spinDisc 4.5s linear infinite;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f3c869, var(--gold));
+      border: 2px solid var(--red);
+    }
+
+    .tonearm {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      width: 24px;
+      height: 4px;
+      background: linear-gradient(90deg, #d8dde0, #8a949a);
+      border-radius: 999px;
+      transform-origin: right center;
+      transform: rotate(-28deg);
+      transition: transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    .vinyl-player.playing .tonearm {
+      transform: rotate(12deg);
+    }
+
+    .vinyl-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .live-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #f3c869;
+      margin-bottom: 3px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6c7570;
+    }
+
+    .vinyl-player.playing .live-dot {
+      background: #48e58a;
+      box-shadow: 0 0 8px #48e58a;
+    }
+
+    .vinyl-song {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+      margin-top: 6px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gold);
+      transition: height 0.2s ease;
+    }
+
+    .vinyl-player.playing .eq-bars span {
+      animation: eqBounce 0.7s ease-in-out infinite alternate;
+    }
+    .vinyl-player.playing .eq-bars span:nth-child(2) { animation-delay: 0.14s; }
+    .vinyl-player.playing .eq-bars span:nth-child(3) { animation-delay: 0.28s; }
+    .vinyl-player.playing .eq-bars span:nth-child(4) { animation-delay: 0.1s; }
+    .vinyl-player.playing .eq-bars span:nth-child(5) { animation-delay: 0.22s; }
+
+    @keyframes eqBounce {
+      from { height: 4px; }
+      to { height: 16px; }
+    }
+
+    .play-main-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(135deg, var(--red), #d63d33);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(181, 48, 40, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .play-main-btn:hover {
+      box-shadow: 0 0 0 5px rgba(207, 146, 50, 0.28);
+    }
+
+    .play-main-btn:active {
+      transform: scale(0.92);
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #d9d1c3;
+    }
+
+    .progress-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    /* Ficha Página 1 */
+    .ticket-box {
+      background: #fffdf9;
+      border: 1.5px solid var(--pine);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      box-shadow: 4px 4px 0 rgba(27, 75, 51, 0.16);
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 13px;
+    }
+
+    .ticket-row:last-child { border-bottom: 0; }
+    .ticket-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .ticket-val {
+      text-align: right;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Marcos de foto amplios */
+    .photo-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(27, 75, 51, 0.26);
+      background: #efe6d6;
+      min-height: 225px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 245px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(27, 75, 51, 0.05),
+        rgba(27, 75, 51, 0.05) 10px,
+        rgba(207, 146, 50, 0.08) 10px,
+        rgba(207, 146, 50, 0.08) 20px
+      );
+    }
+
+    .photo-frame.missing img { display: none; }
+    .photo-frame.missing .photo-fallback { display: flex; }
+
+    .photo-date {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(18, 25, 20, 0.78);
+      color: #ff9d5c;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .post-it {
+      background: #fff2b2;
+      border-left: 4px solid var(--gold);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: 'Caveat', cursive;
+      font-size: 21px;
+      line-height: 1.25;
+      color: #382c10;
+      transform: rotate(-0.7deg);
+      margin: 10px 0 14px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+
+    .story-box {
+      background: rgba(255,255,255,0.82);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 15px;
+      font-size: 14.2px;
+      line-height: 1.68;
+    }
+
+    /* Tarjetas Página 3 */
+    .sub-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 12px 0 10px;
+    }
+
+    .pillar-card {
+      background: linear-gradient(135deg, #fffefb, #f7f0e3);
+      border: 1px solid rgba(27, 75, 51, 0.25);
+      border-left: 4px solid var(--pine);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 5px 12px rgba(27, 75, 51, 0.06);
+    }
+
+    .pillar-title {
+      font-weight: 700;
+      font-size: 13.8px;
+      color: var(--pine);
+      margin-bottom: 4px;
+    }
+
+    .pillar-text {
+      font-size: 13.4px;
+      line-height: 1.58;
+      margin: 0;
+    }
+
+    /* Galería Página 4 */
+    .moment-item {
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 13px;
+    }
+
+    .moment-item .photo-frame {
+      min-height: 195px;
+      margin-bottom: 9px;
+    }
+
+    .moment-item .photo-frame img {
+      height: 205px;
+    }
+
+    .moment-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--red);
+      margin-bottom: 3px;
+    }
+
+    .moment-desc {
+      font-size: 13.3px;
+      line-height: 1.56;
+      margin: 0;
+    }
+
+    /* Página 5 - Nuestras cosas */
+    .quirk-card {
+      background: rgba(255,255,255,0.86);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 11px;
+    }
+
+    .quirk-title {
+      font-weight: 700;
+      font-size: 14.2px;
+      color: var(--pine);
+      margin-bottom: 4px;
+    }
+
+    .quirk-text {
+      font-size: 13.6px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .tiny-underlined {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 12px;
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .tiny-love {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--pine);
+      font-weight: 700;
+    }
+
+    /* Página 6 - Trivia */
+    .quiz-hint {
+      font-size: 12.8px;
+      color: var(--muted);
+      margin: -4px 0 12px;
+      font-style: italic;
+    }
+
+    .q-block {
+      background: rgba(255,255,255,0.86);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 13.4px;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .q-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .q-btn {
+      border: 1.5px solid rgba(27, 75, 51, 0.32);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .q-btn:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(207, 146, 50, 0.2);
+    }
+
+    .q-btn:active {
+      transform: scale(0.95);
+    }
+
+    .q-btn.selected {
+      background: linear-gradient(135deg, var(--pine), #266b49);
+      color: #fff;
+      border-color: var(--pine);
+      box-shadow: 0 6px 14px rgba(27, 75, 51, 0.28);
+    }
+
+    .q-reply {
+      margin-top: 8px;
+      font-size: 12.8px;
+      color: var(--red);
+      font-weight: 700;
+      line-height: 1.48;
+      display: none;
+      background: rgba(207, 146, 50, 0.14);
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    .q-reply.show { display: block; }
+
+    /* Página 7 - Próxima Navidad */
+    .wish-card {
+      background: rgba(255,255,255,0.86);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+    }
+
+    .note-area {
+      width: 100%;
+      min-height: 82px;
+      border: 1.5px dashed var(--pine);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13.4px;
+      background: #fffdf8;
+      resize: vertical;
+      margin-top: 6px;
+      outline: none;
+    }
+
+    .note-area:focus {
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(207, 146, 50, 0.22);
+    }
+
+    .cap-badge {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    /* Página 8 - Sobres */
+    .env-box {
+      background: linear-gradient(145deg, #f5e7ce, #ebd6b2);
+      border: 1.5px solid #c5a16a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .env-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(79, 53, 24, 0.14);
+    }
+
+    .env-box:active {
+      transform: scale(0.985);
+    }
+
+    .env-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #4f3518;
+      font-size: 14px;
+    }
+
+    .env-seal {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .env-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px dashed rgba(79,53,24,0.32);
+      font-size: 13.8px;
+      line-height: 1.66;
+      color: var(--ink);
+    }
+
+    .env-box.open .env-body { display: block; }
+
+    .final-sign {
+      margin-top: 14px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(27,75,51,0.12), rgba(181,48,40,0.12));
+      border: 1px solid rgba(27,75,51,0.25);
+      border-radius: 16px;
+      padding: 16px 14px;
+    }
+
+    .final-big {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--red);
+      margin: 4px 0 8px;
+      text-shadow: 0 0 18px rgba(207, 146, 50, 0.35);
+    }
+
+    .signature-script {
+      font-family: 'Caveat', cursive;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--pine);
+      transform: rotate(-4deg);
+      display: inline-block;
+      line-height: 1;
+      margin-top: 4px;
+      border-bottom: 2px solid var(--gold);
+      padding: 0 18px 4px;
+    }
+
+    /* Navegación inferior */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: #f5efe2;
+      color: var(--ink);
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      box-shadow: 0 0 0 4px rgba(207, 146, 50, 0.25);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--red), #cf3b32);
+      color: #fff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .dot.active {
+      background: var(--gold);
+      transform: scale(1.3);
+      box-shadow: 0 0 8px rgba(207, 146, 50, 0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Archivo de audio: cambia cancion.mp3 por el nombre exacto de tu canción -->
+  <audio id="bgAudio" src="cancion.mp3" preload="metadata" loop></audio>
+
+  <div class="book-shell">
+    <!-- Barra flotante continua en páginas 2 a 8 -->
+    <div class="mini-player" id="miniPlayer">
+      <div class="mini-left">
+        <div class="mini-disc" id="miniDisc"></div>
+        <div class="mini-title" id="miniTitle">Canción navideña · Daniel x Miranda</div>
+      </div>
+      <button class="mini-btn" id="miniPlayBtn" aria-label="Reproducir o pausar música"></button>
+    </div>
+
+    <div class="top-bar">
+      <span>NUESTRA PRIMERA NAVIDAD</span>
+      <span id="counter">01 / 08</span>
+    </div>
+
+    <!-- PÁGINA 1 -->
+    <section class="page-card active" data-page="1">
+      <div class="corner-holly">🎄✨</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+        <circle cx="100" cy="14" r="8" fill="#cf9232"/>
+        <circle cx="80" cy="80" r="5" fill="#b53028"/>
+        <circle cx="120" cy="115" r="5" fill="#cf9232"/>
+        <circle cx="72" cy="145" r="5" fill="#b53028"/>
+        <circle cx="128" cy="180" r="5" fill="#b53028"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 1</span>
+          <span>25 de diciembre, 2026</span>
+        </div>
+        <div class="cursive-tag">Daniel x Miranda</div>
+        <h1>Nuestra primera Navidad</h1>
+        <p class="lead">
+          Una pequeña libreta donde están nuestros <span class="highlight">recuerdos de este 2026</span>, los bonitos momentos que hemos vivido como amigos y como pareja. <span class="highlight">Solo nosotros.</span>
+        </p>
+
+        <!-- Reproductor de vinilo interactivo -->
+        <div class="vinyl-player" id="vinylPlayer">
+          <div class="vinyl-top">
+            <div class="vinyl-stage">
+              <div class="vinyl-disc" id="vinylDisc" title="Tocar para reproducir o pausar">
+                <div class="vinyl-label"></div>
+              </div>
+              <div class="tonearm"></div>
+            </div>
+            <div class="vinyl-info">
+              <div class="live-row">
+                <span class="live-dot"></span>
+                <span id="liveStatus">LISTO PARA ESCUCHAR</span>
+              </div>
+              <div class="vinyl-song">Nuestra canción · 2026</div>
+              <div class="eq-bars">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <button class="play-main-btn" id="mainPlayBtn" aria-label="Reproducir o pausar música"></button>
+          </div>
+          <div class="progress-wrap">
+            <span id="timeCurrent">0:00</span>
+            <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+            <span id="timeTotal">0:00</span>
+          </div>
+        </div>
+
+        <div class="ticket-box">
+          <div class="ticket-row">
+            <span class="ticket-label">Para</span>
+            <span class="ticket-val">Mi princesa (Miranda Raciel Landa)</span>
+          </div>
+          <div class="ticket-row">
+            <span class="ticket-label">De</span>
+            <span class="ticket-val">Tu futuro esposo (Daniel Ismael Salazar Ávila)</span>
+          </div>
+          <div class="ticket-row">
+            <span class="ticket-label">Temporada</span>
+            <span class="ticket-val">25 de diciembre</span>
+          </div>
+          <div class="ticket-row">
+            <span class="ticket-label">Costo</span>
+            <span class="ticket-val">0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 2 -->
+    <section class="page-card" data-page="2">
+      <div class="corner-holly">❄️🎄</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+        <circle cx="100" cy="14" r="8" fill="#cf9232"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 2</span>
+          <span>25 de diciembre, 2026</span>
+        </div>
+        <h2>Nuestro comienzo</h2>
+
+        <div class="photo-frame" data-photo>
+          <img src="IMG_20260713_010545_820.jpg" alt="Nuestro comienzo" />
+          <div class="photo-fallback">
+            <span>IMG_20260713_010545_820.jpg</span>
+            <small>Coloca este archivo en la misma carpeta que index.html</small>
+          </div>
+          <span class="photo-date">2026</span>
+        </div>
+
+        <div class="post-it">
+          “Quién diría que todos los días nos molestaban con que estábamos muy juntos y ahora nadie nos separa.”
+        </div>
+
+        <div class="story-box">
+          Al inicio yo era tímido y me senté al lado tuyo. Empecé pidiéndote las tareas y, de poco en poco, a hablar por mensaje. En la escuela empezamos a hablar un poco más. Nos cambiaron de lugar, pero otra vez al lado tuyo. Empezamos a hablar más, nos reíamos todo el día, nos daba pena darnos un abrazo. Con los días me di cuenta de la gran niña que eras. Nos poníamos apodos y, entre esos, una vez te enojaste y te dije <span class="highlight">«Mirandita chiquitita»</span>, y siempre te chiveabas por todo. Y me empezaba a costar ver esos hermosos ojos sin que fueran míos, entonces te hice mi novia y <span class="highlight">ahora eres solo mía</span> 😹.
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 3 -->
+    <section class="page-card" data-page="3">
+      <div class="corner-holly">🎄⭐</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+        <circle cx="100" cy="14" r="8" fill="#cf9232"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 3</span>
+          <span>Nuestra historia</span>
+        </div>
+        <h2>Nosotros</h2>
+        <p class="lead">
+          Aunque no tengamos millones, ni la pasemos siempre juntos y tengamos peleas, <span class="highlight">nos amamos</span> y hemos construido algo muy bonito juntos. Y quiero que lleguemos juntos al altar y verte con tu vestido de novia.
+        </p>
+
+        <div class="sub-heading">3 de las millones de cosas que hemos construido juntos</div>
+
+        <div class="pillar-card">
+          <div class="pillar-title">Número 1 • Complicidad</div>
+          <p class="pillar-text">Cuando con solo vernos, hacer un gesto o una mirada podemos entendernos; tenemos esa conexión que nos une sin siquiera hablar.</p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-title">Número 2 • Empatía</div>
+          <p class="pillar-text">Cuando entre los dos nos entendemos la situación que estamos pasando y buscamos apoyarnos sin importar la razón, buscando estar siempre juntos.</p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-title">Número 3 • Las llamadas</div>
+          <p class="pillar-text">Esas pláticas donde nos perdemos, pasamos horas en llamada hablando, incluso durmiendo solo por no colgar, que se nos va el tiempo; incluso hasta por mensaje, que decimos «ya me iré a dormir», pero nos perdemos entre mensajes y seguimos hablando de algo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 4 -->
+    <section class="page-card" data-page="4">
+      <div class="corner-holly">📸🎄</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 4</span>
+          <span>Rollo 2026</span>
+        </div>
+        <h2>Momentos juntos</h2>
+        <p class="lead">Cada foto me trae el recuerdo del día tan bonito que pasé contigo.</p>
+
+        <div class="moment-item">
+          <div class="photo-frame" data-photo>
+            <img src="IMG_20261204_223644.jpg" alt="Tu sonrisa" />
+            <div class="photo-fallback"><span>IMG_20261204_223644.jpg</span></div>
+          </div>
+          <div class="moment-title">Tu sonrisa</div>
+          <p class="moment-desc">Casi siempre sales sonriendo mientras yo me quedo serio, y en esta salimos serios.</p>
+        </div>
+
+        <div class="moment-item">
+          <div class="photo-frame" data-photo>
+            <img src="IMG_20260609_133815.jpg" alt="Tú en mi celular" />
+            <div class="photo-fallback"><span>IMG_20260609_133815.jpg</span></div>
+          </div>
+          <div class="moment-title">Tú en mi celular</div>
+          <p class="moment-desc">Las fotos que te tomas cuando agarras mi teléfono; siempre sales preciosa. Esta es de 3.º de secundaria.</p>
+        </div>
+
+        <div class="moment-item">
+          <div class="photo-frame" data-photo>
+            <img src="IMG-20261205-WA0028.jpg" alt="Tu sonrisa bella vs yo perfecto" />
+            <div class="photo-fallback"><span>IMG-20261205-WA0028.jpg</span></div>
+          </div>
+          <div class="moment-title">Tu sonrisa bella vs yo perfecto el mejor de la historia Messi</div>
+          <p class="moment-desc">Siempre salgo mal y, sobre todo, con los ojos cerrados.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 5 -->
+    <section class="page-card" data-page="5">
+      <div class="corner-holly">🎁🎄</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 5</span>
+          <span>Detalle interno</span>
+        </div>
+        <h2>Nuestras cosas</h2>
+        <p class="lead">Cosas y maneras que se quedaron en cómo nos llevamos y somos entre nosotros.</p>
+
+        <div class="quirk-card">
+          <div class="quirk-title">1. Lo tercos que somos</div>
+          <p class="quirk-text">Cuando no queremos aceptar algo aun sabiendo que estamos equivocados, solo por orgullo.</p>
+          <span class="tiny-underlined">Aunque yo siempre tengo la razón porque soy perfecto.</span>
+        </div>
+
+        <div class="quirk-card">
+          <div class="quirk-title">2. Frase que se nos pegó</div>
+          <p class="quirk-text">«Bodrio»: yo la he dicho siempre, pero como eres una ladrona que, así como se robó mi corazón, igual se robó mi frase.</p>
+        </div>
+
+        <div class="quirk-card">
+          <div class="quirk-title">3. Hora para hablar</div>
+          <p class="quirk-text">Cuando es tarde y uno se va a dormir, pero seguimos hablando incluso por horas hasta desvelarnos.</p>
+          <br>
+          <span class="tiny-love">Te amo, princesa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 6 -->
+    <section class="page-card" data-page="6">
+      <div class="corner-holly">🔔🎄</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 6</span>
+          <span>Edición interactiva</span>
+        </div>
+        <h2>Preguntas sobre nosotros</h2>
+        <p class="quiz-hint">Puedes cambiar tus respuestas las veces que quieras.</p>
+
+        <div class="q-block" data-q="1">
+          <div class="q-title">1. ¿Quién tarda más en contestar?</div>
+          <div class="q-opts">
+            <button class="q-btn" data-r="Amor, no mientas, si yo te contesto al instante.">Yo (Daniel)</button>
+            <button class="q-btn" data-r="Es verdad, no me amas y me contestas cada mil años.">Tú</button>
+            <button class="q-btn" data-r="No, no, no, ¿cuál los dos? Si yo te contesto apenas veo tu mensaje.">Los dos</button>
+          </div>
+          <div class="q-reply"></div>
+        </div>
+
+        <div class="q-block" data-q="2">
+          <div class="q-title">2. ¿Quién es más gracioso?</div>
+          <div class="q-opts">
+            <button class="q-btn" data-r="Amor, yo claro, porque soy un sigma insano freefirero.">Yo (Daniel)</button>
+            <button class="q-btn" data-r="Sí, mujer, lo que tú digas.">Tú</button>
+            <button class="q-btn" data-r="Sí, sí, también, pero yo soy más tryhard.">Los dos</button>
+          </div>
+          <div class="q-reply"></div>
+        </div>
+
+        <div class="q-block" data-q="3">
+          <div class="q-title">3. ¿Quién es más guapo?</div>
+          <div class="q-opts">
+            <button class="q-btn" data-r="Sí, lo sé.">Yo (Daniel)</button>
+            <button class="q-btn" data-r="Claramente tú, porque estás bella, divina, guapa, hermosa, preciosa, una reina, amor, te amo.">Tú</button>
+            <button class="q-btn" data-r="Claro, pero esto lo dijo Cristiano Ronaldo, el hijo eterno de Messi.">Losh dosh shomosh guaposh</button>
+          </div>
+          <div class="q-reply"></div>
+        </div>
+
+        <div class="q-block" data-q="4">
+          <div class="q-title">4. ¿Quién ama más al otro?</div>
+          <div class="q-opts">
+            <button class="q-btn" data-r="Mi amor, es obvio que yo te amo más de lo que tú me amas porque tú eres mi vida entera.">Yo (Daniel)</button>
+            <button class="q-btn" data-r="No lo sé, pero yo te amo demasiado y estoy seguro que más, mucho más.">Tú</button>
+          </div>
+          <div class="q-reply"></div>
+        </div>
+
+        <div class="q-block" data-q="5">
+          <div class="q-title">5. ¿Quién tiene el bíceps más grande?</div>
+          <div class="q-opts">
+            <button class="q-btn" data-r="Lo sé, amor, mi bíceps es gigante, hermoso, perfecto.">Yo (Daniel)</button>
+            <button class="q-btn" data-r="El tuyo igual está precioso.">Tú</button>
+          </div>
+          <div class="q-reply"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 7 -->
+    <section class="page-card" data-page="7">
+      <div class="corner-holly">🌟🎄</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 7</span>
+          <span>Diciembre siguiente</span>
+        </div>
+        <h2>Para nuestra próxima Navidad</h2>
+        <p class="lead">Cosas nuevas para cuando volvamos a abrir esta libreta 67.</p>
+
+        <div class="wish-card">
+          <div class="quirk-title">1. Mejores fotos</div>
+          <p class="quirk-text">Necesitamos más fotos juntos y que yo salga bien 😭. O tomas mal la foto o es que estás muy guapa 😻.</p>
+        </div>
+
+        <div class="wish-card">
+          <div class="quirk-title">2. Estar juntos</div>
+          <p class="quirk-text">Que a pesar de nuestras diferencias y discusiones sigamos juntos, lleguemos para todas las Navidades y esa sí la pasemos al lado del otro.</p>
+        </div>
+
+        <div class="wish-card">
+          <div class="quirk-title">Tu espacio, princesa</div>
+          <textarea class="note-area" id="mirandaNote" placeholder="Escribe aquí lo que quieras decirme..."></textarea>
+          <span class="cap-badge">Cuando termines de escribir, tómale captura y mándamela.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 8 -->
+    <section class="page-card" data-page="8">
+      <div class="corner-holly">🎄❤️</div>
+      <svg class="tree-bg" viewBox="0 0 200 240" fill="none">
+        <polygon points="100,15 45,95 75,95 30,155 68,155 20,210 180,210 132,155 170,155 125,95 155,95" fill="#1b4b33"/>
+        <rect x="86" y="210" width="28" height="26" fill="#6e472b"/>
+        <circle cx="100" cy="14" r="8" fill="#cf9232"/>
+      </svg>
+      <div class="content">
+        <div class="meta-row">
+          <span>Página 8</span>
+          <span>25/12/26</span>
+        </div>
+        <h2>Sobres</h2>
+        <p class="lead">Uno ábrelo hoy y el otro también.</p>
+
+        <div class="env-box" onclick="this.classList.toggle('open')">
+          <div class="env-header">
+            <span>25/12/26 · Navidad</span>
+            <span class="env-seal">Tocar para abrir</span>
+          </div>
+          <div class="env-body">
+            Feliz Navidad, mi niña. Es la primera que pasamos juntos y espero que no sea la única. Quiero y espero que hayas tenido una cena bonita con tu familia y que hayas disfrutado mucho estar con ellos, y muchas gracias por haberme hecho tan feliz este año, haber estado junto a mí y para mí cada que lo necesitaba. En serio te amo, mi niña.
+          </div>
+        </div>
+
+        <div class="env-box" onclick="this.classList.toggle('open')">
+          <div class="env-header">
+            <span>Momentos juntos</span>
+            <span class="env-seal">Tocar para abrir</span>
+          </div>
+          <div class="env-body">
+            <div class="photo-frame" data-photo style="min-height:195px;">
+              <img src="IMG-20261205-WA0025.jpg" alt="Sobre final" />
+              <div class="photo-fallback"><span>IMG-20261205-WA0025.jpg</span></div>
+            </div>
+            <strong>Te amo, mi niña, te amo con todo lo que soy.</strong>
+          </div>
+        </div>
+
+        <div class="final-sign">
+          <div>Con todo mi amor,</div>
+          <div class="final-big">¡Feliz Navidad! Te amo, mi niña</div>
+          <div class="signature-script">Daniel</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-top:8px;">25 de diciembre de 2026 · Fin de la Edición 01</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bar">
+      <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">← Anterior</button>
+      <div class="dots" id="dots"></div>
+      <button class="nav-btn primary" id="nextBtn" onclick="changePage(1)">Siguiente →</button>
+    </div>
+  </div>
+
+  <script>
+    const PLAY_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>';
+    const PAUSE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+
+    const pages = document.querySelectorAll('.page-card');
+    const dotsWrap = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const miniPlayer = document.getElementById('miniPlayer');
+    const miniDisc = document.getElementById('miniDisc');
+    const miniPlayBtn = document.getElementById('miniPlayBtn');
+
+    const audio = document.getElementById('bgAudio');
+    const vinylPlayer = document.getElementById('vinylPlayer');
+    const vinylDisc = document.getElementById('vinylDisc');
+    const mainPlayBtn = document.getElementById('mainPlayBtn');
+    const liveStatus = document.getElementById('liveStatus');
+    const seekBar = document.getElementById('seekBar');
+    const timeCurrent = document.getElementById('timeCurrent');
+    const timeTotal = document.getElementById('timeTotal');
+
+    let current = 0;
+    let isPlaying = false;
+
+    function syncAudioIcons() {
+      const icon = isPlaying ? PAUSE_SVG : PLAY_SVG;
+      mainPlayBtn.innerHTML = icon;
+      miniPlayBtn.innerHTML = icon;
+      vinylPlayer.classList.toggle('playing', isPlaying);
+      vinylDisc.classList.toggle('spinning', isPlaying);
+      miniDisc.classList.toggle('spinning', isPlaying);
+      liveStatus.textContent = isPlaying ? 'EN VIVO · REPRODUCIENDO' : 'PAUSADO';
+    }
+
+    async function toggleAudio() {
+      if (!isPlaying) {
+        try {
+          await audio.play();
+          isPlaying = true;
+        } catch (err) {
+          isPlaying = false;
+          liveStatus.textContent = 'REVISA EL ARCHIVO DE AUDIO';
+        }
+      } else {
+        audio.pause();
+        isPlaying = false;
+      }
+      syncAudioIcons();
+    }
+
+    mainPlayBtn.addEventListener('click', toggleAudio);
+    vinylDisc.addEventListener('click', toggleAudio);
+    miniPlayBtn.addEventListener('click', toggleAudio);
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ':' + String(s).padStart(2, '0');
+    }
+
+    audio.addEventListener('loadedmetadata', () => {
+      timeTotal.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (!audio.duration) return;
+      seekBar.value = (audio.currentTime / audio.duration) * 100;
+      timeCurrent.textContent = formatTime(audio.currentTime);
+    });
+
+    seekBar.addEventListener('input', () => {
+      if (!audio.duration) return;
+      audio.currentTime = (seekBar.value / 100) * audio.duration;
+    });
+
+    syncAudioIcons();
+
+    pages.forEach((_, idx) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (idx === 0 ? ' active' : '');
+      d.onclick = () => goTo(idx);
+      dotsWrap.appendChild(d);
+    });
+
+    function goTo(index) {
+      if (index < 0 || index >= pages.length) return;
+      pages[current].classList.remove('active');
+      dotsWrap.children[current].classList.remove('active');
+      current = index;
+      pages[current].classList.add('active');
+      dotsWrap.children[current].classList.add('active');
+      counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(pages.length).padStart(2, '0');
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === pages.length - 1;
+      miniPlayer.classList.toggle('visible', current > 0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changePage(step) {
+      goTo(current + step);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changePage(1);
+      if (e.key === 'ArrowLeft') changePage(-1);
+    });
+
+    document.querySelectorAll('.q-block').forEach(block => {
+      const buttons = block.querySelectorAll('.q-btn');
+      const reply = block.querySelector('.q-reply');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          reply.textContent = btn.getAttribute('data-r');
+          reply.classList.add('show');
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-photo]').forEach(frame => {
+      const img = frame.querySelector('img');
+      if (!img) return;
+      if (img.complete && img.naturalWidth === 0) {
+        frame.classList.add('missing');
+      }
+      img.addEventListener('error', () => frame.classList.add('missing'));
+      img.addEventListener('load', () => frame.classList.remove('missing'));
+    });
+
+    const noteInput = document.getElementById('mirandaNote');
+    noteInput.value = localStorage.getItem('miranda_navidad_note') || '';
+    noteInput.addEventListener('input', () => {
+      localStorage.setItem('miranda_navidad_note', noteInput.value);
+    });
+
+    goTo(0);
+  </script>
+</body>
+</html>
